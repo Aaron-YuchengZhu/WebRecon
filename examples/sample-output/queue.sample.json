@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "id": "P001",
+      "url": "http://127.0.0.1:8080/#/dashboard",
+      "name": "entry",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:49.893Z",
+      "updatedAt": "2026-11-27T06:51:50.775Z",
+      "observedRisk": "A"
+    },
+    {
+      "id": "P002",
+      "url": "http://127.0.0.1:8080/#/users",
+      "name": "用户管理 Users",
+      "risk": "A",
+      "status": "needs_review",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:50.777Z",
+      "updatedAt": "2026-11-27T06:51:51.779Z",
+      "observedRisk": "C",
+      "discoveredChildren": []
+    },
+    {
+      "id": "P003",
+      "url": "http://127.0.0.1:8080/#/items",
+      "name": "商品管理 Items",
+      "risk": "A",
+      "status": "needs_review",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:50.782Z",
+      "updatedAt": "2026-11-27T06:51:52.754Z",
+      "observedRisk": "C",
+      "discoveredChildren": []
+    },
+    {
+      "id": "P004",
+      "url": "http://127.0.0.1:8080/#/orders",
+      "name": "订单列表",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:50.786Z",
+      "updatedAt": "2026-11-27T06:51:53.734Z",
+      "observedRisk": "B"
+    },
+    {
+      "id": "P005",
+      "url": "http://127.0.0.1:8080/#/orders/detail?id=1",
+      "name": "订单详情",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:50.791Z",
+      "updatedAt": "2026-11-27T06:51:54.734Z",
+      "observedRisk": "A"
+    },
+    {
+      "id": "P006",
+      "url": "http://127.0.0.1:8080/#/settings",
+      "name": "系统设置 Settings",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:50.795Z",
+      "updatedAt": "2026-11-27T06:51:55.717Z",
+      "observedRisk": "B"
+    },
+    {
+      "id": "P007",
+      "url": "http://127.0.0.1:8080/#/orders/detail?id=2",
+      "name": "查看",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:53.736Z",
+      "updatedAt": "2026-11-27T06:51:56.697Z",
+      "observedRisk": "A"
+    },
+    {
+      "id": "P008",
+      "url": "http://127.0.0.1:8080/#/orders/detail?id=3",
+      "name": "查看",
+      "risk": "A",
+      "status": "explored",
+      "attempts": 1,
+      "discoveredAt": "2026-11-27T06:51:53.741Z",
+      "updatedAt": "2026-11-27T06:51:57.682Z",
+      "observedRisk": "A"
+    }
+  ],
+  "startedAt": "2026-11-27T06:51:49.894Z",
+  "updatedAt": "2026-11-27T06:51:57.682Z"
+}

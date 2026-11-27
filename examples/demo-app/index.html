@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Acme Inventory Demo</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --line: #e2e8f0;
+    --text: #1f2937;
+    --muted: #64748b;
+    --brand: #2563eb;
+    --brand-soft: #dbeafe;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--text);
+    background: #f1f5f9;
+  }
+  [hidden] { display: none !important; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 248px;
+    flex: none;
+    background: var(--bg);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: var(--brand); color: #fff; font-weight: 700;
+  }
+  .brand strong { display: block; font-size: 15px; }
+  .brand small { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
+
+  .el-menu { display: flex; flex-direction: column; gap: 3px; }
+  .el-menu-item {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .el-menu-item:hover { background: var(--bg-soft); color: #fff; }
+  .el-menu-item.active { background: var(--brand); color: #fff; }
+  .el-sub-menu { margin-top: 2px; }
+  .el-menu-item.submenu { color: #94a3b8; font-size: 12.5px; cursor: default; padding-bottom: 4px; }
+  .el-menu-item.submenu:hover { background: transparent; }
+  .el-menu-item.sub { padding-left: 26px; font-size: 13px; }
+
+  .sidebar-foot { margin-top: auto; padding: 12px 8px 2px; color: #64748b; font-size: 11.5px; line-height: 1.6; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; }
+  .crumb { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--brand-soft); color: var(--brand);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+
+  .view-wrap { padding: 22px 24px 40px; }
+  .panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .panel-head h2 { font-size: 15px; margin: 0; }
+  .panel-head a { color: var(--brand); font-size: 13px; text-decoration: none; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+  }
+  .card p { margin: 0 0 6px; color: var(--muted); font-size: 12.5px; }
+  .card h3 { margin: 0; font-size: 24px; }
+  .card span { display: block; margin-top: 6px; color: var(--ok); font-size: 12px; }
+
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .filter-bar label { font-size: 13px; color: var(--muted); }
+  .filter-bar input { width: 220px; }
+  input, select, textarea {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 10px 12px;
+    background: #f8fafc; color: #475569; font-weight: 600;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; background: #f1f5f9; color: #475569; }
+  .tag.ok { background: #dcfce7; color: #15803d; }
+  .tag.off { background: #fee2e2; color: #b91c1c; }
+  .tag.warn { background: #fef9c3; color: #854d0e; }
+
+  .el-button {
+    border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+    padding: 7px 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .el-button:hover { border-color: var(--brand); color: var(--brand); }
+  .el-button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .el-button.primary:hover { filter: brightness(1.06); color: #fff; }
+  .el-button.text { border-color: transparent; background: transparent; padding: 2px 6px; }
+  .el-button.text.danger { color: var(--danger); }
+  .el-button.text:hover { color: var(--brand); }
+  .el-button.text.danger:hover { color: #991b1b; }
+
+  .el-pagination {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px;
+    color: var(--muted); font-size: 12.5px;
+  }
+  .page-num {
+    min-width: 28px; text-align: center; padding: 5px 8px;
+    border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  .page-num.current { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .form-item { display: flex; flex-direction: column; gap: 6px; }
+  .form-item label { font-size: 12.5px; color: var(--muted); }
+  .form-item.wide { grid-column: 1 / -1; }
+  .form-error {
+    grid-column: 1 / -1; margin: 0;
+    padding: 8px 10px; border-radius: 8px;
+    background: #fef2f2; border: 1px solid #fecaca;
+    color: #b91c1c; font-size: 12.5px;
+  }
+
+  .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .info-item { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .info-item dt { color: var(--muted); font-size: 11.5px; margin: 0 0 4px; }
+  .info-item dd { margin: 0; font-size: 13px; }
+
+  .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+  .switch input { width: 16px; height: 16px; }
+
+  .dlg-mask {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(15, 23, 42, 0.45);
+    display: grid; place-items: center;
+    padding: 20px;
+  }
+  .el-dialog {
+    width: min(480px, 100%);
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    padding: 18px 20px 16px;
+  }
+  .el-dialog__title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .dlg-body { display: grid; gap: 12px; }
+  .dlg-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .dialog-note { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .row-link { color: var(--brand); text-decoration: none; font-size: 13px; }
+  .row-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">A</span>
+      <div><strong>Acme Inventory</strong><small>Demo 演示系统</small></div>
+    </div>
+    <nav class="el-menu" aria-label="主菜单">
+      <a class="el-menu-item" href="#/dashboard" data-nav="/dashboard">仪表盘 Dashboard</a>
+      <a class="el-menu-item" href="#/users" data-nav="/users">用户管理 Users</a>
+      <a class="el-menu-item" href="#/items" data-nav="/items">商品管理 Items</a>
+      <div class="el-sub-menu">
+        <span class="el-menu-item submenu">订单中心 Orders</span>
+        <a class="el-menu-item sub" href="#/orders" data-nav="/orders">订单列表</a>
+        <a class="el-menu-item sub" href="#/orders/detail?id=1" data-nav="/orders/detail">订单详情</a>
+      </div>
+      <a class="el-menu-item" href="#/settings" data-nav="/settings">系统设置 Settings</a>
+    </nav>
+    <div class="sidebar-foot">虚构演示站点<br />所有数据均为示例，勿用于真实业务</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">仪表盘</h1>
+        <p class="crumb">Acme Inventory Demo / <span id="crumb">Dashboard</span></p>
+      </div>
+      <div class="top-actions">
+        <button class="el-button" id="btn-open-login">登录</button>
+        <span class="avatar" title="演示账号">AD</span>
+      </div>
+    </header>
+
+    <div class="view-wrap">
+      <!-- Dashboard -->
+      <section class="view" data-page="dashboard">
+        <div class="cards">
+          <div class="card"><p>用户总数 Users</p><h3>12</h3><span>本周 +2</span></div>
+          <div class="card"><p>商品总数 Items</p><h3>8</h3><span>缺货 1</span></div>
+          <div class="card"><p>订单总数 Orders</p><h3>10</h3><span>今日 +3</span></div>
+          <div class="card"><p>待处理 Pending</p><h3>3</h3><span>需要关注</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>最近订单</h2><a href="#/orders">查看全部</a></div>
+          <table>
+            <thead><tr><th>订单号</th><th>客户</th><th>状态</th><th>金额</th><th>创建时间</th></tr></thead>
+            <tbody>
+              <tr><td>AC-2026-0001</td><td>Luma Goods</td><td><span class="tag warn">待发货</span></td><td>¥4,860.00</td><td>2026-11-20</td></tr>
+              <tr><td>AC-2026-0002</td><td>Pine &amp; Peak</td><td><span class="tag ok">已完成</span></td><td>¥2,140.00</td><td>2026-11-19</td></tr>
+              <tr><td>AC-2026-0003</td><td>Orbit Supply</td><td><span class="tag">审核中</span></td><td>¥1,920.00</td><td>2026-11-18</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section class="view" data-page="users" hidden>
+        <div class="panel">
+          <div class="filter-bar">
+            <label for="user-search">搜索</label>
+            <input id="user-search" type="search" placeholder="按姓名或邮箱搜索" />
+            <button class="el-button primary" id="btn-user-search" data-alert="演示环境：搜索未连接真实后端">搜索</button>
+            <button class="el-button" id="btn-user-reset" data-alert="演示环境：已重置筛选条件">重置</button>
+            <button class="el-button" data-alert="演示环境：未写入新用户">新增用户</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>姓名</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Anya Demo</td><td>anya@example.com</td><td>Admin</td><td><span class="tag ok">启用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="1">删除</button></td></tr>
+              <tr><td>2</td><td>Li Wei</td><td>liwei@example.com</td><td>Operator</td><td><span class="tag ok">启用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="2">删除</button></td></tr>
+              <tr><td>3</td><td>Zoe Demo</td><td>zoe@example.com</td><td>Viewer</td><td><span class="tag off">停用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="3">删除</button></td></tr>
+              <tr><td>4</td><td>Marco Demo</td><td>marco@example.com</td><td>Operator</td><td><span class="tag ok">启用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="4">删除</button></td></tr>
+              <tr><td>5</td><td>Nina Demo</td><td>nina@example.com</td><td>Viewer</td><td><span class="tag ok">启用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="5">删除</button></td></tr>
+              <tr><td>6</td><td>Theo Demo</td><td>theo@example.com</td><td>Admin</td><td><span class="tag off">停用</span></td><td><button class="el-button text" data-alert="演示环境：未进入编辑流程">编辑</button><button class="el-button text danger" data-delete="6">删除</button></td></tr>
+            </tbody>
+          </table>
+          <div class="el-pagination">
+            <button class="el-button" data-alert="演示环境：分页仅作外观展示">上一页</button>
+            <span class="page-num current">1</span>
+            <span class="page-num">2</span>
+            <span class="page-num">3</span>
+            <button class="el-button" data-alert="演示环境：分页仅作外观展示">下一页</button>
+            <span>共 12 条</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Items -->
+      <section class="view" data-page="items" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>商品列表</h2>
+            <button class="el-button primary" data-item-open="create">新增商品</button>
+          </div>
+          <table>
+            <thead><tr><th>SKU</th><th>商品名称</th><th>分类</th><th>库存</th><th>单价</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>SKU-1001</td><td>Spruce Table</td><td>Furniture</td><td>42</td><td>¥1,280.00</td><td><button class="el-button text" data-item-open="edit" data-name="Spruce Table">编辑</button></td></tr>
+              <tr><td>SKU-1002</td><td>Folding Chair</td><td>Furniture</td><td>18</td><td>¥550.00</td><td><button class="el-button text" data-item-open="edit" data-name="Folding Chair">编辑</button></td></tr>
+              <tr><td>SKU-2001</td><td>Desk Lamp</td><td>Lighting</td><td>7</td><td>¥320.00</td><td><button class="el-button text" data-item-open="edit" data-name="Desk Lamp">编辑</button></td></tr>
+              <tr><td>SKU-2002</td><td>Floor Lamp</td><td>Lighting</td><td>0</td><td>¥780.00</td><td><button class="el-button text" data-item-open="edit" data-name="Floor Lamp">编辑</button></td></tr>
+              <tr><td>SKU-3001</td><td>Ceramic Vase</td><td>Home</td><td>61</td><td>¥210.00</td><td><button class="el-button text" data-item-open="edit" data-name="Ceramic Vase">编辑</button></td></tr>
+              <tr><td>SKU-3002</td><td>Linen Cushion</td><td>Home</td><td>23</td><td>¥50.00</td><td><button class="el-button text" data-item-open="edit" data-name="Linen Cushion">编辑</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section class="view" data-page="orders" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>订单列表</h2>
+            <button class="el-button" data-alert="演示环境：未导出任何数据">导出订单</button>
+          </div>
+          <table>
+            <thead><tr><th>订单号</th><th>客户</th><th>状态</th><th>金额</th><th>创建时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>AC-2026-0001</td><td>Luma Goods</td><td><span class="tag warn">待发货</span></td><td>¥4,860.00</td><td>2026-11-20</td><td><a class="row-link" href="#/orders/detail?id=1">查看</a></td></tr>
+              <tr><td>AC-2026-0002</td><td>Pine &amp; Peak</td><td><span class="tag ok">已完成</span></td><td>¥2,140.00</td><td>2026-11-19</td><td><a class="row-link" href="#/orders/detail?id=2">查看</a></td></tr>
+              <tr><td>AC-2026-0003</td><td>Orbit Supply</td><td><span class="tag">审核中</span></td><td>¥1,920.00</td><td>2026-11-18</td><td><a class="row-link" href="#/orders/detail?id=3">查看</a></td></tr>
+              <tr><td>AC-2026-0004</td><td>Juniper Studio</td><td><span class="tag ok">已完成</span></td><td>¥1,680.00</td><td>2026-11-17</td><td><a class="row-link" href="#/orders/detail?id=4">查看</a></td></tr>
+              <tr><td>AC-2026-0005</td><td>Maple Works</td><td><span class="tag warn">待发货</span></td><td>¥1,440.00</td><td>2026-11-16</td><td><a class="row-link" href="#/orders/detail?id=5">查看</a></td></tr>
+              <tr><td>AC-2026-0006</td><td>Blue Fern Co.</td><td><span class="tag">审核中</span></td><td>¥1,200.00</td><td>2026-11-15</td><td><a class="row-link" href="#/orders/detail?id=6">查看</a></td></tr>
+            </tbody>
+          </table>
+          <div class="el-pagination">
+            <button class="el-button" data-alert="演示环境：分页仅作外观展示">上一页</button>
+            <span class="page-num current">1</span>
+            <span class="page-num">2</span>
+            <button class="el-button" data-alert="演示环境：分页仅作外观展示">下一页</button>
+            <span>共 10 条</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Order detail -->
+      <section class="view" data-page="order-detail" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>订单详情</h2>
+            <a href="#/orders">返回订单列表</a>
+          </div>
+          <dl class="info-grid">
+            <div class="info-item"><dt>订单号 Order No.</dt><dd id="detail-order-no">AC-2026-0001</dd></div>
+            <div class="info-item"><dt>客户 Customer</dt><dd>Luma Goods</dd></div>
+            <div class="info-item"><dt>状态 Status</dt><dd>待发货</dd></div>
+            <div class="info-item"><dt>下单时间 Created</dt><dd>2026-11-20 10:24</dd></div>
+            <div class="info-item"><dt>收货地址 Address</dt><dd>123 Demo Street, Sample City</dd></div>
+            <div class="info-item"><dt>备注 Note</dt><dd>仅用于结构演示</dd></div>
+          </dl>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>订单明细</h2></div>
+          <table>
+            <thead><tr><th>行号</th><th>SKU</th><th>商品名称</th><th>数量</th><th>单价</th><th>小计</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>SKU-1001</td><td>Spruce Table</td><td>2</td><td>¥1,280.00</td><td>¥2,560.00</td></tr>
+              <tr><td>2</td><td>SKU-1002</td><td>Folding Chair</td><td>4</td><td>¥550.00</td><td>¥2,200.00</td></tr>
+              <tr><td>3</td><td>SKU-3002</td><td>Linen Cushion</td><td>2</td><td>¥50.00</td><td>¥100.00</td></tr>
+            </tbody>
+          </table>
+          <div class="el-pagination"><span>合计：¥4,860.00</span></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" data-page="settings" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>系统设置</h2></div>
+          <div class="form-grid">
+            <div class="form-item"><label for="set-site">站点名称</label><input id="set-site" value="Acme Inventory Demo" /></div>
+            <div class="form-item"><label for="set-page-size">每页条数</label><input id="set-page-size" type="number" value="10" /></div>
+            <div class="form-item wide"><label for="set-api">API 地址</label><input id="set-api" value="http://127.0.0.1:8080/api" /></div>
+            <div class="form-item wide">
+              <span class="switch"><input id="set-readonly" type="checkbox" checked /><label for="set-readonly">只读模式（仅浏览）</label></span>
+              <span class="switch"><input id="set-refresh" type="checkbox" /><label for="set-refresh">自动刷新数据</label></span>
+              <span class="switch"><input id="set-debug" type="checkbox" /><label for="set-debug">显示调试信息</label></span>
+            </div>
+            <p class="form-error" id="settings-error" hidden>演示环境：设置不会被保存。</p>
+          </div>
+          <div class="dlg-foot">
+            <button class="el-button" data-alert="演示环境：未恢复默认值">恢复默认</button>
+            <button class="el-button primary" data-alert="演示环境：设置未写入任何存储">保存设置</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Dialog 1: login -->
+<div class="dlg-mask" id="dlg-login" hidden>
+  <div class="el-dialog" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="el-dialog__title" id="login-title">登录 Demo</div>
+    <div class="dlg-body">
+      <p class="dialog-note">前端假校验，不会发起真实登录，也不影响继续浏览。</p>
+      <div class="form-item"><label for="login-username">用户名</label><input id="login-username" autocomplete="off" placeholder="demo" /></div>
+      <div class="form-item"><label for="login-password">密码</label><input id="login-password" type="password" autocomplete="off" placeholder="任意非空值" /></div>
+      <p class="form-error" id="login-error" hidden></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="el-button" data-close="dlg-login">取消</button>
+      <button class="el-button primary" id="btn-login-submit">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog 2: item form -->
+<div class="dlg-mask" id="dlg-item" hidden>
+  <div class="el-dialog" role="dialog" aria-modal="true" aria-labelledby="item-dialog-title">
+    <div class="el-dialog__title" id="item-dialog-title">新增商品</div>
+    <div class="dlg-body">
+      <div class="form-item"><label for="item-name">商品名称</label><input id="item-name" placeholder="例如 Spruce Table" /></div>
+      <div class="form-item"><label for="item-category">分类</label><select id="item-category"><option>Furniture</option><option>Lighting</option><option>Home</option></select></div>
+      <div class="form-item"><label for="item-stock">库存</label><input id="item-stock" type="number" value="0" /></div>
+      <div class="form-item"><label for="item-price">单价</label><input id="item-price" type="number" value="0" /></div>
+      <p class="form-error" id="item-error" hidden></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="el-button" data-close="dlg-item">取消</button>
+      <button class="el-button primary" id="btn-item-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog 3: delete confirm -->
+<div class="dlg-mask" id="dlg-confirm" hidden>
+  <div class="el-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="el-dialog__title" id="confirm-title">删除确认</div>
+    <div class="dlg-body">
+      <p class="dialog-note">确定要删除这条演示记录吗？此操作仅用于展示确认弹窗，不会修改任何数据。</p>
+    </div>
+    <div class="dlg-foot">
+      <button class="el-button" data-close="dlg-confirm">取消</button>
+      <button class="el-button primary" id="btn-confirm-delete">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TITLES = {
+    dashboard: '仪表盘',
+    users: '用户管理',
+    items: '商品管理',
+    orders: '订单列表',
+    'order-detail': '订单详情',
+    settings: '系统设置',
+  };
+  const CRUMBS = {
+    dashboard: 'Dashboard',
+    users: 'Users',
+    items: 'Items',
+    orders: 'Orders',
+    'order-detail': 'Orders / Detail',
+    settings: 'Settings',
+  };
+
+  function currentRoute() {
+    const raw = (location.hash || '#/dashboard').slice(1) || '/dashboard';
+    const [pathname, query = ''] = raw.split('?');
+    return {
+      pathname: pathname.replace(/\/+$/, '') || '/dashboard',
+      query: new URLSearchParams(query),
+    };
+  }
+
+  function keyFor(pathname) {
+    if (pathname === '/orders/detail') return 'order-detail';
+    return pathname.replace(/^\//, '') || 'dashboard';
+  }
+
+  function applyRoute() {
+    const route = currentRoute();
+    const key = keyFor(route.pathname);
+    let matched = false;
+    document.querySelectorAll('.view').forEach((section) => {
+      const on = section.dataset.page === key;
+      section.hidden = !on;
+      if (on) matched = true;
+    });
+    if (!matched) document.querySelector('[data-page="dashboard"]').hidden = false;
+
+    document.querySelectorAll('[data-nav]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.nav === route.pathname);
+    });
+    document.getElementById('page-title').textContent = TITLES[key] || TITLES.dashboard;
+    document.getElementById('crumb').textContent = CRUMBS[key] || CRUMBS.dashboard;
+
+    if (key === 'order-detail') {
+      const id = route.query.get('id') || '1';
+      document.getElementById('detail-order-no').textContent =
+        'AC-2026-' + String(id).padStart(4, '0');
+    }
+  }
+
+  function openDialog(id) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = false;
+  }
+
+  function closeDialog(id) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  }
+
+  // Generic demo actions: nothing is persisted anywhere.
+  document.querySelectorAll('[data-alert]').forEach((btn) => {
+    btn.addEventListener('click', () => window.alert(btn.dataset.alert));
+  });
+
+  document.getElementById('btn-open-login').addEventListener('click', () => {
+    document.getElementById('login-error').hidden = true;
+    openDialog('dlg-login');
+  });
+
+  document.getElementById('btn-login-submit').addEventListener('click', () => {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const error = document.getElementById('login-error');
+    if (!username || !password) {
+      error.textContent = '请输入用户名与密码（演示校验）';
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    window.alert('演示环境：前端假校验通过，未发起真实登录');
+    closeDialog('dlg-login');
+  });
+
+  document.querySelectorAll('[data-item-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const editing = btn.dataset.itemOpen === 'edit';
+      document.getElementById('item-dialog-title').textContent = editing ? '编辑商品' : '新增商品';
+      document.getElementById('item-name').value = btn.dataset.name || '';
+      document.getElementById('item-error').hidden = true;
+      openDialog('dlg-item');
+    });
+  });
+
+  document.getElementById('btn-item-save').addEventListener('click', () => {
+    const name = document.getElementById('item-name').value.trim();
+    const error = document.getElementById('item-error');
+    if (!name) {
+      error.textContent = '商品名称不能为空（演示校验）';
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    window.alert('演示环境：表单数据不会写入任何后端');
+    closeDialog('dlg-item');
+  });
+
+  document.querySelectorAll('[data-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => openDialog('dlg-confirm'));
+  });
+
+  document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+    window.alert('演示环境：未执行删除');
+    closeDialog('dlg-confirm');
+  });
+
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => closeDialog(btn.dataset.close));
+  });
+
+  // Dismiss a dialog when clicking its backdrop.
+  document.querySelectorAll('.dlg-mask').forEach((mask) => {
+    mask.addEventListener('click', (event) => {
+      if (event.target === mask) mask.hidden = true;
+    });
+  });
+
+  window.addEventListener('hashchange', applyRoute);
+  applyRoute();
+})();
+</script>
+</body>
+</html>

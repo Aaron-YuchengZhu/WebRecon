@@ -1,0 +1,31 @@
+{
+  "name": "web-recon",
+  "version": "0.1.0",
+  "description": "Agent-assisted toolkit for reverse engineering existing web applications through controlled, read-only browser exploration.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "bin": { "web-recon": "./src/cli.mjs" },
+  "scripts": {
+    "doctor": "node src/cli.mjs doctor",
+    "demo": "node examples/demo-app/serve.mjs",
+    "test": "node --test tests/",
+    "smoke": "node examples/smoke.mjs"
+  },
+  "keywords": [
+    "reverse-engineering",
+    "browser-automation",
+    "cdp",
+    "documentation",
+    "agent-skills",
+    "web-inventory"
+  ],
+  "files": [
+    "src",
+    "skills",
+    "templates",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ]
+}
