@@ -163,6 +163,7 @@ web-recon/
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+Handoff notes and remaining roadmap items: [HANDOFF.md](HANDOFF.md).
 
 ## License
 
